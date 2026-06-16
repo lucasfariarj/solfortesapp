@@ -5,13 +5,20 @@ import clsx from 'clsx'
 
 interface DealCardProps {
   deal: Deal
+  onClick?: () => void
 }
 
-export default function DealCard({ deal }: DealCardProps) {
+export default function DealCard({ deal, onClick }: DealCardProps) {
   const colors = ownerColors[deal.ownerColor] ?? ownerColors.blue
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-2.5 cursor-pointer hover:border-gray-400 transition-colors">
+    <div
+      onClick={onClick}
+      className={clsx(
+        'bg-white border border-gray-200 rounded-lg p-2.5 transition-colors',
+        onClick ? 'cursor-pointer hover:border-gray-400 hover:shadow-sm' : ''
+      )}
+    >
       <p className="text-xs font-medium text-gray-900 mb-1 leading-snug">{deal.title}</p>
       <p className="text-xs text-gray-500 mb-1.5 flex items-center gap-1">
         <Building2 size={11} /> {deal.company}

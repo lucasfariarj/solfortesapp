@@ -1,4 +1,5 @@
-export type DealStage = 'prospeccao' | 'qualificacao' | 'proposta' | 'negociacao' | 'fechamento'
+// DealStage agora é string para suportar etapas dinâmicas
+export type DealStage = string
 
 export interface Deal {
   id: string
@@ -101,4 +102,65 @@ export interface AppSettings {
   team: TeamMember[]
   notifications: NotificationSettings
   appearance: AppearanceSettings
+}
+
+// ─── Deal Detail ──────────────────────────────────────────────────────────────
+
+export type ActivityType = 'ligacao' | 'email' | 'reuniao' | 'visita' | 'tarefa' | 'whatsapp'
+
+export interface DealActivity {
+  id: string
+  title: string
+  type: ActivityType
+  date: string
+  time: string
+  owner: string
+  notes: string
+  notifyPlatform: boolean
+  notifyEmail: boolean
+  done: boolean
+}
+
+export interface DealAttachment {
+  id: string
+  label: string
+  filename?: string
+  uploadedAt?: string
+}
+
+export interface DealProposal {
+  origin: string
+  value: number
+  attachments: DealAttachment[]
+}
+
+export interface DealClient {
+  name: string
+  company?: string
+  document?: string
+  phone?: string
+  email?: string
+  city?: string
+}
+
+export interface DealDetail {
+  id: string
+  title: string
+  stage: DealStage
+  owner: string
+  ownerInitials: string
+  ownerColor: string
+  client: DealClient
+  activities: DealActivity[]
+  proposal: DealProposal
+  value: number
+  won?: boolean
+  lost?: boolean
+}
+
+// Stage dinâmica para o pipeline
+export interface StageConfig {
+  id: string
+  label: string
+  color: string
 }

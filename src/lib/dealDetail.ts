@@ -1,0 +1,55 @@
+import { DealDetail } from '@/types'
+
+export const mockDealDetail: DealDetail = {
+  id: '4',
+  title: 'Plataforma BI',
+  stage: 'qualificacao',
+  owner: 'Carlos Silva',
+  ownerInitials: 'CS',
+  ownerColor: 'blue',
+  value: 42000,
+  client: {
+    name: 'Carlos Eduardo Pinto',
+    company: 'Dados SA',
+    document: '12.345.678/0001-99',
+    phone: '(21) 98765-4321',
+    email: 'carlos@dadossa.com.br',
+    city: 'Rio de Janeiro (RJ)',
+  },
+  activities: [
+    {
+      id: 'a1',
+      title: 'Ligar para apresentar proposta',
+      type: 'ligacao',
+      date: '18/06/2026',
+      time: '10:00',
+      owner: 'Carlos Silva',
+      notes: 'Cliente pediu para ligar pela manhã',
+      notifyPlatform: true,
+      notifyEmail: true,
+      done: false,
+    },
+    {
+      id: 'a2',
+      title: 'Enviar apresentação por e-mail',
+      type: 'email',
+      date: '17/06/2026',
+      time: '14:00',
+      owner: 'Carlos Silva',
+      notes: '',
+      notifyPlatform: true,
+      notifyEmail: false,
+      done: true,
+    },
+  ],
+  proposal: {
+    origin: 'Google',
+    value: 0,
+    attachments: [
+      { id: 'att1', label: 'Proposta fechada' },
+      { id: 'att2', label: 'Documentação do Cliente' },
+      { id: 'att3', label: 'Conta de energia' },
+      { id: 'att4', label: 'Contrato assinado' },
+    ],
+  },
+}

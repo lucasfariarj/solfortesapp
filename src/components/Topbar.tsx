@@ -10,7 +10,7 @@ const titles: Record<ViewType, string> = {
 }
 
 const addLabels: Record<ViewType, string> = {
-  pipeline: 'Negócio',
+  pipeline: 'Projeto',
   contacts: 'Contato',
   activities: 'Atividade',
 }

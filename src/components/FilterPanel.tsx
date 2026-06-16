@@ -1,7 +1,7 @@
 'use client'
 import { X, RotateCcw } from 'lucide-react'
-import { Filters } from '@/types'
-import { initialDeals, STAGE_CONFIG, STAGE_ORDER } from '@/lib/data'
+import { Filters, StageConfig } from '@/types'
+import { initialDeals } from '@/lib/data'
 import { ownerColors } from '@/lib/utils'
 import clsx from 'clsx'
 
@@ -17,6 +17,7 @@ interface FilterPanelProps {
   filters: Filters
   onFiltersChange: (f: Filters) => void
   onClose: () => void
+  stages: StageConfig[]
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -39,11 +40,13 @@ function CheckRow({ label, checked, onChange }: { label: string; checked: boolea
   )
 }
 
-export default function FilterPanel({ open, filters, onFiltersChange, onClose }: FilterPanelProps) {
+export default function FilterPanel({ open, filters, onFiltersChange, onClose, stages }: FilterPanelProps) {
+  const stageIds = stages.map(s => s.id)
+
   const activeCount = [
-    filters.stages.length < STAGE_ORDER.length,
+    filters.stages.length < stages.length,
     filters.owners.length < allOwners.length,
-    filters.tags.length < allTags.length || (allTags.length === 0 ? false : filters.tags.length < allTags.length),
+    allTags.length > 0 && filters.tags.length < allTags.length,
     filters.overdueOnly,
     filters.minValue > 0,
     filters.maxValue < 100000,
@@ -59,7 +62,7 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
 
   function reset() {
     onFiltersChange({
-      stages: [...STAGE_ORDER],
+      stages: stageIds,
       owners: allOwners.map(o => o.name),
       tags: [...allTags],
       overdueOnly: false,
@@ -71,19 +74,10 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
 
   return (
     <>
-      {/* Backdrop */}
-      {open && (
-        <div
-          className="fixed inset-0 z-20 bg-black/10"
-          onClick={onClose}
-        />
-      )}
+      {open && <div className="fixed inset-0 z-20 bg-black/10" onClick={onClose} />}
 
-      {/* Panel */}
       <div
-        className={clsx(
-          'fixed top-0 right-0 h-full z-30 bg-white border-l border-gray-200 flex flex-col transition-transform duration-200',
-        )}
+        className="fixed top-0 right-0 h-full z-30 bg-white border-l border-gray-200 flex flex-col transition-transform duration-200"
         style={{ width: 280, transform: open ? 'translateX(0)' : 'translateX(100%)' }}
       >
         {/* Header */}
@@ -97,10 +91,7 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
             )}
           </div>
           <div className="flex items-center gap-1">
-            <button
-              onClick={reset}
-              className="h-7 px-2 rounded-md text-xs text-gray-500 flex items-center gap-1 hover:bg-gray-100 transition-colors"
-            >
+            <button onClick={reset} className="h-7 px-2 rounded-md text-xs text-gray-500 flex items-center gap-1 hover:bg-gray-100 transition-colors">
               <RotateCcw size={12} /> Limpar
             </button>
             <button onClick={onClose} className="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-colors">
@@ -109,7 +100,7 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
           </div>
         </div>
 
-        {/* Scrollable body */}
+        {/* Body */}
         <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-5">
 
           {/* Busca */}
@@ -124,24 +115,32 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
             />
           </div>
 
-          {/* Etapas */}
+          {/* Etapas — dinâmico */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <SectionTitle>Etapa</SectionTitle>
               <button
-                onClick={() => onFiltersChange({ ...filters, stages: toggleAll(filters.stages, [...STAGE_ORDER]) as typeof STAGE_ORDER })}
+                onClick={() => onFiltersChange({ ...filters, stages: toggleAll(filters.stages, stageIds) })}
                 className="text-xs text-gray-400 hover:text-gray-700 transition-colors"
               >
-                {filters.stages.length === STAGE_ORDER.length ? 'Limpar' : 'Todas'}
+                {filters.stages.length === stages.length ? 'Limpar' : 'Todas'}
               </button>
             </div>
-            {STAGE_ORDER.map(stage => (
-              <CheckRow
-                key={stage}
-                label={STAGE_CONFIG[stage].label}
-                checked={filters.stages.includes(stage)}
-                onChange={() => onFiltersChange({ ...filters, stages: toggle(filters.stages, stage) as typeof STAGE_ORDER })}
-              />
+            {stages.map(stage => (
+              <div key={stage.id} className="flex items-center gap-2 py-1">
+                <input
+                  type="checkbox"
+                  checked={filters.stages.includes(stage.id)}
+                  onChange={() => onFiltersChange({ ...filters, stages: toggle(filters.stages, stage.id) })}
+                  className="w-3.5 h-3.5 accent-green-700 cursor-pointer"
+                />
+                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: stage.color }} />
+                <span className={clsx('text-xs transition-colors',
+                  filters.stages.includes(stage.id) ? 'text-gray-900 font-medium' : 'text-gray-600'
+                )}>
+                  {stage.label}
+                </span>
+              </div>
             ))}
           </div>
 
@@ -215,10 +214,7 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
               <div className="flex-1">
                 <p className="text-xs text-gray-400 mb-1">Mínimo</p>
                 <input
-                  type="number"
-                  min={0}
-                  max={filters.maxValue}
-                  value={filters.minValue}
+                  type="number" min={0} max={filters.maxValue} value={filters.minValue}
                   onChange={e => onFiltersChange({ ...filters, minValue: Number(e.target.value) })}
                   className="w-full h-8 border border-gray-200 rounded-lg px-2 text-xs text-gray-800 outline-none focus:border-gray-400 bg-gray-50 focus:bg-white transition-colors"
                 />
@@ -227,9 +223,7 @@ export default function FilterPanel({ open, filters, onFiltersChange, onClose }:
               <div className="flex-1">
                 <p className="text-xs text-gray-400 mb-1">Máximo</p>
                 <input
-                  type="number"
-                  min={filters.minValue}
-                  value={filters.maxValue}
+                  type="number" min={filters.minValue} value={filters.maxValue}
                   onChange={e => onFiltersChange({ ...filters, maxValue: Number(e.target.value) })}
                   className="w-full h-8 border border-gray-200 rounded-lg px-2 text-xs text-gray-800 outline-none focus:border-gray-400 bg-gray-50 focus:bg-white transition-colors"
                 />
